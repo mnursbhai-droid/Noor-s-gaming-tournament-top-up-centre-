@@ -1,0 +1,1096 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart'; // Import this for WhatsApp launching
+
+void main() {
+  runApp(const NursGamingApp());
+}
+
+class NursGamingApp extends StatelessWidget {
+  const NursGamingApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: "Nur's Gaming & Topup",
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+        primaryColor: const Color(0xFF0B56C5),
+        fontFamily: 'sans-serif',
+      ),
+      home: const DashboardScreen(),
+    );
+  }
+}
+
+// Global Dummy State Management for testing screens
+class AppState {
+  static int userPoints = 17;
+  static int wonPoints = 8;
+  
+  // 👉 APNA WHATSAPP NUMBER YAHA CHANGE KAREIN (with country code, e.g., 977 for Nepal)
+  static const String adminWhatsAppNumber = "9779819971118"; 
+}
+
+// ==========================================
+// 1. DASHBOARD SCREEN
+// ==========================================
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({Key? key}) : super(key: key);
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  int _selectedIndex = 0;
+  String selectedGame = 'FreeFire';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                _buildHeader(),
+                const SizedBox(height: 20),
+                _buildPromoBanner(),
+                const SizedBox(height: 20),
+                const Text(
+                  "Quick Access",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                ),
+                const SizedBox(height: 12),
+                _buildQuickAccessGrid(context),
+                const SizedBox(height: 24),
+                const Text(
+                  "Admin's Matchroom",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                ),
+                const SizedBox(height: 12),
+                _buildGameSelector(),
+                const SizedBox(height: 30),
+                _buildMatchroomContent(),
+                const SizedBox(height: 80), 
+              ],
+            ),
+          ),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        backgroundColor: const Color(0xFF0B56C5),
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add, color: Colors.white, size: 30),
+      ),
+      bottomNavigationBar: _buildBottomNavigationBar(),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        RichText(
+          text: const TextSpan(
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.black, letterSpacing: -0.5),
+            children: [
+              TextSpan(text: "nur's ", style: TextStyle(color: Color(0xFF0B56C5))),
+              TextSpan(text: "gaming", style: TextStyle(color: Color(0xFFE11D48))),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, py: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add_circle, color: Color(0xFF0B56C5), size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    "${AppState.userPoints} Points",
+                    style: const TextStyle(color: Color(0xFF0B56C5), fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: const Icon(Icons.notifications_none, color: Color(0xFF475569), size: 22),
+            )
+          ],
+        )
+      ],
+    );
+  }
+
+  Widget _buildPromoBanner() {
+    return Container(
+      width: double.infinity,
+      height: 150,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -10,
+            bottom: -10,
+            child: Opacity(
+              opacity: 0.2,
+              child: const Icon(Icons.sports_esports, size: 150, color: Colors.white),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Text(
+                  "BUY FREE FIRE DIAMONDS",
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.black, fontSize: 18),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  "Fast Delivery • Safe & Secure • Best Price",
+                  style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickAccessGrid(BuildContext context) {
+    final items = [
+      {'title': 'My Games', 'icon': Icons.sports_esports},
+      {'title': 'Transactions', 'icon': Icons.receipt_long},
+      {'title': 'Withdraw', 'icon': Icons.account_balance_wallet},
+      {'title': 'Load Points', 'icon': Icons.add_card},
+    ];
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 4,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.85,
+      ),
+      itemBuilder: (context, index) {
+        return GestureDetector(
+          onTap: () {
+            if (index == 2) {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const WithdrawPointsScreen()));
+            } else if (index == 3) {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const LoadPointsScreen()));
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(items[index]['icon'] as IconData, color: const Color(0xFF64748B), size: 26),
+                const SizedBox(height: 8),
+                Text(
+                  items[index]['title'] as String,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGameSelector() {
+    return Row(
+      children: [
+        _buildGameTab("FreeFire", "🔥"),
+        const SizedBox(width: 12),
+        _buildGameTab("Pubg", "🔫"),
+      ],
+    );
+  }
+
+  Widget _buildGameTab(String gameName, String emoji) {
+    bool isSelected = selectedGame == gameName;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedGame = gameName;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, py: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFEFF6FF) : Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFFE2E8F0),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 16)),
+            const SizedBox(width: 8),
+            Text(
+              gameName,
+              style: TextStyle(
+                color: isSelected ? const Color(0xFF0B56C5) : const Color(0xFF475569),
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMatchroomContent() {
+    return Center(
+      child: Column(
+        children: [
+          const Icon(
+            Icons.gamepad_outlined,
+            size: 60,
+            color: Color(0xFF94A3B8),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "No $selectedGame admin games yet",
+            style: const TextStyle(
+              color: Color(0xFF64748B),
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomNavigationBar() {
+    return BottomAppBar(
+      shape: const CircularNotchedRectangle(),
+      notchMargin: 8.0,
+      color: Colors.white,
+      elevation: 10,
+      child: SizedBox(
+        height: 60,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildNavItem(Icons.home_filled, "Home", 0),
+            _buildNavItem(Icons.storefront, "Store", 1),
+            const SizedBox(width: 40), 
+            _buildNavItem(Icons.sports_esports_outlined, "Game", 2),
+            _buildNavItem(Icons.person_outline, "Account", 3),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(IconData icon, String label, int index) {
+    bool isSelected = _selectedIndex == index;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedIndex = index;
+        });
+        if (index == 1) {
+          Navigator.push(context, MaterialPageRoute(builder: (context) => const ProductListScreen()));
+        }
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: isSelected ? const Color(0xFF0B56C5) : const Color(0xFF94A3B8),
+            size: 24,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? const Color(0xFF0B56C5) : const Color(0xFF94A3B8),
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// 2. WITHDRAW POINTS SCREEN
+// ==========================================
+class WithdrawPointsScreen extends StatefulWidget {
+  const WithdrawPointsScreen({Key? key}) : super(key: key);
+
+  @override
+  State<WithdrawPointsScreen> createState() => _WithdrawPointsScreenState();
+}
+
+class _WithdrawPointsScreenState extends State<WithdrawPointsScreen> {
+  String selectedWallet = 'eSewa';
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController walletIdController = TextEditingController();
+  final TextEditingController amountController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text("Withdraw Points", style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+        actions: [
+          _buildPointsIndicator(),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF043CAC), Color(0xFF0A55C4)]),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text("Total Won Points", style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
+                      SizedBox(height: 4),
+                      Text("Only won points can be withdrawn", style: TextStyle(color: Colors.white60, fontSize: 10)),
+                    ],
+                  ),
+                  Text("${AppState.wonPoints} points", style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text("Select Payment Mode", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: _buildWalletButton("eSewa", Colors.green.shade700)),
+                const SizedBox(width: 12),
+                Expanded(child: _buildWalletButton("Khalti", Colors.purple.shade800)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const Text("Name", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+            const SizedBox(height: 8),
+            _buildTextField(nameController, "Enter Wallet Name"),
+            const SizedBox(height: 16),
+            const Text("Number/ID", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+            const SizedBox(height: 8),
+            _buildTextField(walletIdController, "Enter your wallet number/ID", isNumber: true),
+            const SizedBox(height: 16),
+            const Text("Withdrawl Amount", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+            const SizedBox(height: 8),
+            _buildTextField(amountController, "Enter Amount (Min: 100)", isNumber: true),
+            const SizedBox(height: 6),
+            const Text("* Minimum withdrawal amount is 100 points", style: TextStyle(color: Colors.black45, fontSize: 10)),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Row(
+                children: const [
+                  Icon(Icons.lightbulb_outline, color: Color(0xFFD97706), size: 20),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "Withdrawal Amount must be equal to or less than Total Won Points",
+                      style: TextStyle(color: Color(0xFF92400E), fontSize: 11, fontWeight: FontWeight.w500),
+                    ),
+                  )
+                ],
+              ),
+            ),
+            const SizedBox(height: 30),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0B56C5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: const Text("Withdrawl Amount", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPointsIndicator() {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Center(
+        child: Row(
+          children: [
+            const Icon(Icons.add_circle, color: Color(0xFF0B56C5), size: 16),
+            const SizedBox(width: 4),
+            Text("${AppState.userPoints} Points", style: const TextStyle(color: Color(0xFF0B56C5), fontWeight: FontWeight.bold, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWalletButton(String name, Color accentColor) {
+    bool isSelected = selectedWallet == name;
+    return GestureDetector(
+      onTap: () => setState(() => selectedWallet = name),
+      child: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: isSelected ? accentColor : const Color(0xFFE2E8F0), width: isSelected ? 2 : 1),
+        ),
+        child: Center(
+          child: Text(
+            name,
+            style: TextStyle(color: accentColor, fontWeight: FontWeight.black, fontSize: 16),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextField(TextEditingController controller, String hint, {bool isNumber = false}) {
+    return TextField(
+      controller: controller,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+        fillColor: Colors.white,
+        filled: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF0B56C5))),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// 3. LOAD POINTS SCREEN
+// ==========================================
+class LoadPointsScreen extends StatelessWidget {
+  const LoadPointsScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text("Load Points", style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+        actions: [
+          _buildPointsIndicator(),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text("Make payment on this QR", style: TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.bold, fontSize: 13)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, py: 3),
+                        decoration: BoxDecoration(color: const Color(0xFFFEE2E2), borderRadius: BorderRadius.circular(4)),
+                        child: const Text("Rs. 1 = 1 points", style: TextStyle(color: Color(0xFFEF4444), fontSize: 10, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  const Text("Make sure that amount should not be less than Rs. 10 and more than Rs. 1,00,000", style: TextStyle(color: Color(0xFF475569), fontSize: 11)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: const Color(0xFF0F52BA), borderRadius: BorderRadius.circular(10)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text("Total Won Points", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 4),
+                      Text("Only won points can be withdrawn", style: TextStyle(color: Colors.white70, fontSize: 10)),
+                    ],
+                  ),
+                  Text("${AppState.wonPoints} points", style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE2E8F0))),
+                child: Column(
+                  children: [
+                    const Text("fonepay", style: TextStyle(color: Colors.red, fontWeight: FontWeight.black, fontSize: 20, fontStyle: FontStyle.italic)),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 180,
+                      height: 180,
+                      color: const Color(0xFFF1F5F9),
+                      child: const Icon(Icons.qr_code_2, size: 140, color: Colors.black87),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text("Tourna Nepal Pvt.Ltd", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      color: const Color(0xFFFEE2E2),
+                      child: const Text(
+                        "Payment गर्दा remark मा app register गरेको mobile number compulsory लेख्नु होला।\nMobile number नलेख्दा payment verify हुन ढिला हुन सक्छ।",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFF991B1B), fontSize: 10, fontWeight: FontWeight.w600),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton.icon(
+                onPressed: () {},
+                icon: const Icon(Icons.download, color: Color(0xFFE11D48), size: 18),
+                label: const Text("Download QR", style: TextStyle(color: Color(0xFFE11D48), fontWeight: FontWeight.bold, fontSize: 13)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text("Amount", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+            const SizedBox(height: 8),
+            TextField(
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                hintText: "Enter Amount",
+                hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                fillColor: Colors.white,
+                filled: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF0B56C5))),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              height: 100,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFCBD5E1), style: BorderStyle.solid),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.cloud_upload_outlined, color: Color(0xFF94A3B8), size: 30),
+                  SizedBox(height: 8),
+                  Text("Upload Screenshot", style: TextStyle(color: Color(0xFF64748B), fontSize: 12, fontWeight: FontWeight.w500)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.deepPurple),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text("Load Via Khalti", style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0B56C5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text("Load Points", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPointsIndicator() {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Center(
+        child: Row(
+          children: [
+            const Icon(Icons.add_circle, color: Color(0xFF0B56C5), size: 16),
+            const SizedBox(width: 4),
+            Text("${AppState.userPoints} Points", style: const TextStyle(color: Color(0xFF0B56C5), fontWeight: FontWeight.bold, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// 4. PRODUCT LIST (STORE SCREEN)
+// ==========================================
+class ProductListScreen extends StatelessWidget {
+  const ProductListScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text("FreeFire (BD/NP)", style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+        actions: [
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(20)),
+            child: Center(
+              child: Row(
+                children: [
+                  const Icon(Icons.add_circle, color: Color(0xFF0B56C5), size: 16),
+                  const SizedBox(width: 4),
+                  Text("${AppState.userPoints} Points", style: const TextStyle(color: Color(0xFF0B56C5), fontWeight: FontWeight.bold, fontSize: 12)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("Our Products", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+            const SizedBox(height: 16),
+            GestureDetector(
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const DiamondPackagesScreen()));
+              },
+              child: Container(
+                width: 160,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                      child: Container(
+                        height: 140,
+                        color: const Color(0xFF1E293B),
+                        child: Stack(
+                          children: [
+                            const Center(child: Icon(Icons.gamepad, size: 50, color: Colors.white30)),
+                            Positioned(
+                              bottom: 10,
+                              left: 10,
+                              child: Row(
+                                children: [
+                                  CircleAvatar(radius: 12, backgroundColor: Colors.red.shade700, child: const Text("🇳🇵", style: TextStyle(fontSize: 12))),
+                                  const SizedBox(width: 6),
+                                  CircleAvatar(radius: 12, backgroundColor: Colors.green.shade800, child: const Text("🇧🇩", style: TextStyle(fontSize: 12))),
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(12.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            "Free Fire Diamonds for NP & BD Servers",
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF1E293B)),
+                          ),
+                          SizedBox(height: 4),
+                          Text("Fast Delivery at...", style: TextStyle(color: Color(0xFF0B56C5), fontSize: 10, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+// 5. DIAMOND PACKAGE SELECTION (WITH UPDATED PACKAGES)
+// ==========================================
+class DiamondPackagesScreen extends StatefulWidget {
+  const DiamondPackagesScreen({Key? key}) : super(key: key);
+
+  @override
+  State<DiamondPackagesScreen> createState() => _DiamondPackagesScreenState();
+}
+
+class _DiamondPackagesScreenState extends State<DiamondPackagesScreen> {
+  // 👉 SAARE NAYE PACKAGES AND DETAILS JO AAPNE BATAYE THE:
+  final List<Map<String, String>> diamondOptions = [
+    // Diamonds Packages
+    {"diamonds": "25 Diamonds", "points": "24 Points"},
+    {"diamonds": "50 Diamonds", "points": "49 Points"},
+    {"diamonds": "115 Diamonds", "points": "105 Points"},
+    {"diamonds": "240 Diamonds", "points": "215 Points"},
+    {"diamonds": "610 Diamonds", "points": "535 Points"},
+    {"diamonds": "1090 Diamonds", "points": "955 Points"},
+    {"diamonds": "1240 Diamonds", "points": "1070 Points"},
+    {"diamonds": "1595 Diamonds", "points": "1390 Points"},
+    {"diamonds": "2090 Diamonds", "points": "1820 Points"},
+    {"diamonds": "2530 Diamonds", "points": "2145 Points"},
+    {"diamonds": "5060 Diamonds", "points": "4220 Points"},
+    {"diamonds": "10120 Diamonds", "points": "8550 Points"},
+    
+    // Weekly / Monthly Memberships
+    {"diamonds": "Weekly Lite", "points": "70 Points"},
+    {"diamonds": "Weekly Lite 2x", "points": "140 Points"},
+    {"diamonds": "Weekly", "points": "215 Points"},
+    {"diamonds": "Weekly 2x", "points": "425 Points"},
+    {"diamonds": "Monthly", "points": "1060 Points"},
+    {"diamonds": "Monthly 2x", "points": "2100 Points"},
+
+    // Level UP Passes
+    {"diamonds": "Level UP (6, 10, 15, 20, 25)", "points": "100 Points"},
+    {"diamonds": "Level UP-30", "points": "150 Points"},
+    {"diamonds": "Level UP All", "points": "600 Points"},
+  ];
+
+  int selectedOptionIndex = 0;
+  final TextEditingController uidController = TextEditingController();
+  final TextEditingController nicknameController = TextEditingController();
+
+  // --- WHATSAPP MESSAGE LOGIC ---
+  void _sendWhatsAppMessage() async {
+    String uid = uidController.text.trim();
+    String nickname = nicknameController.text.trim();
+
+    if (uid.isEmpty || nickname.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter UID and Game Nickname first!"),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    String selectedPackage = diamondOptions[selectedOptionIndex]['diamonds']!;
+    String selectedPrice = diamondOptions[selectedOptionIndex]['points']!;
+
+    // Professional Template Message to send on your number
+    String message = 
+        "🔥 *New Diamonds Order Request* 🔥\n\n"
+        "🎮 *Game:* Free Fire (BD/NP)\n"
+        "💎 *Package:* $selectedPackage\n"
+        "🪙 *Points Cost:* $selectedPrice\n"
+        "🆔 *Player UID:* $uid\n"
+        "👤 *Game Nickname:* $nickname\n\n"
+        "📸 _Payment Screenshot is attached below._";
+
+    // Encoding URL
+    String whatsappUrl = "https://wa.me/${AppState.adminWhatsAppNumber}?text=${Uri.encodeComponent(message)}";
+
+    if (await canLaunchUrl(Uri.parse(whatsappUrl))) {
+      await launchUrl(Uri.parse(whatsappUrl), mode: LaunchMode.externalApplication);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Could not open WhatsApp. Please check if installed.")),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text("Free Fire Diamonds", style: TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.bold)),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("Select Quantity", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
+                  const SizedBox(height: 12),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: diamondOptions.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 2.2,
+                    ),
+                    itemBuilder: (context, index) {
+                      bool isSelected = selectedOptionIndex == index;
+                      return GestureDetector(
+                        onTap: () => setState(() => selectedOptionIndex = index),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: isSelected ? const Color(0xFFEFF6FF) : Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: isSelected ? const Color(0xFF0B56C5) : const Color(0xFFE2E8F0), width: isSelected ? 2 : 1),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.diamond_outlined, color: Color(0xFF0B56C5), size: 28),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      diamondOptions[index]['diamonds']!, 
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      diamondOptions[index]['points']!,
+                                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 10, fontWeight: FontWeight.w500),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  const Text("Descriptions", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  const Text(
+                    "Free Fire Top-Up - Nur's Gaming\nGet Diamonds, Memberships, Level Up Pass Instantly with Nur's Gaming, Nepal's most trusted gaming platform.",
+                    style: TextStyle(color: Color(0xFF475569), fontSize: 11, height: 1.5),
+                  ),
+                  const SizedBox(height: 24),
+                  const Text("User Details", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  const Text("Uid", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                  const SizedBox(height: 6),
+                  _buildTextField(uidController, "Enter Uid"),
+                  const SizedBox(height: 16),
+                  const Text("Game Nickname", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                  const SizedBox(height: 6),
+                  _buildTextField(nicknameController, "Enter Game Nickname"),
+                  const SizedBox(height: 30),
+                ],
+              ),
+            ),
+          ),
+          _buildStickyPurchaseBar(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTextField(TextEditingController controller, String hint) {
+    return TextField(
+      controller: controller,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+        fillColor: Colors.white,
+        filled: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Color(0xFF0B56C5))),
+      ),
+    );
+  }
+
+  Widget _buildStickyPurchaseBar() {
+    String currentDiamonds = diamondOptions[selectedOptionIndex]['diamonds']!;
+    String currentPoints = diamondOptions[selectedOptionIndex]['points']!;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text("Selected: $currentDiamonds", style: const TextStyle(color: Color(0xFF0B56C5), fontWeight: FontWeight.bold, fontSize: 12)),
+              Text("Selected Price: $currentPoints", style: const TextStyle(color: Color(0xFF0B56C5), fontWeight: FontWeight.bold, fontSize: 12)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: _sendWhatsAppMessage, // Launch WhatsApp on click!
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0B56C5),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: const Text("Buy Now", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
